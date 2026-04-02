@@ -6,7 +6,7 @@ Der Ablauf bei jedem Cronjob-Aufruf:
 3. Der aktuelle Benutzer wird als `@alice` in die Nachricht eingefügt
 4. `last_index` wird in der Datei gespeichert
 
-
+```
 Aufruf
   │
   ▼
@@ -17,7 +17,7 @@ last_index + 1 → Kandidat A
   │                           OOO bis Fr. oder länger? → Ja → ...
   │
   └─ Nein → @mention senden, last_index speichern
-
+```
 
 ---
 
