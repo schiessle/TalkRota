@@ -15,10 +15,10 @@ import requests
 #  CONFIGURATION – adjust to your setup
 # ─────────────────────────────────────────
 
-#NEXTCLOUD_URL     = "https://your-nextcloud.example.com"  # No trailing slash
-#USERNAME          = "your-username"
-#PASSWORD          = "your-password-or-app-token"          # App token without file access recommended!
-#ROOM_TOKEN        = "abc123xyz"                           # Talk room token
+NEXTCLOUD_URL     = "https://your-nextcloud.example.com"  # No trailing slash
+USERNAME          = "your-username"
+PASSWORD          = "your-password-or-app-token"          # App token without file access recommended!
+ROOM_TOKEN        = "abc123xyz"                           # Talk room token
 
 # Path to the participants file (relative to this script or absolute)
 PARTICIPANTS_FILE = Path(__file__).parent / "participants.json"
