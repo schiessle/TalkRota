@@ -1,7 +1,9 @@
 {
   "last_index": -1,
   "participants": [
-    "user1",
-    "user2"
+    "alice",
+    "bob",
+    "charlie",
+    "diana"
   ]
 }

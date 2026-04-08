@@ -5,6 +5,8 @@ Skips users with an active out-of-office covering Friday of the current week.
 """
 
 import json
+import os
+import sys
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -12,19 +14,31 @@ from pathlib import Path
 import requests
 
 # ─────────────────────────────────────────
-#  CONFIGURATION – adjust to your setup
+#  CONFIGURATION – read from environment variables
 # ─────────────────────────────────────────
 
-NEXTCLOUD_URL     = "https://your-nextcloud.example.com"  # No trailing slash
-USERNAME          = "your-username"
-PASSWORD          = "your-password-or-app-token"          # App token without file access recommended!
-ROOM_TOKEN        = "abc123xyz"                           # Talk room token
+NEXTCLOUD_URL = os.environ.get("NEXTCLOUD_URL", "").rstrip("/")
+USERNAME      = os.environ.get("NEXTCLOUD_USERNAME", "")
+PASSWORD      = os.environ.get("NEXTCLOUD_PASSWORD", "")
+ROOM_TOKEN    = os.environ.get("NEXTCLOUD_ROOM_TOKEN", "")
 
-# Path to the participants file (relative to this script or absolute)
-PARTICIPANTS_FILE = Path(__file__).parent / "participants.json"
+# Validate required environment variables at startup
+_missing = [k for k, v in {
+    "NEXTCLOUD_URL":        NEXTCLOUD_URL,
+    "NEXTCLOUD_USERNAME":   USERNAME,
+    "NEXTCLOUD_PASSWORD":   PASSWORD,
+    "NEXTCLOUD_ROOM_TOKEN": ROOM_TOKEN,
+}.items() if not v]
 
-# Message – {mention} and {time} are replaced automatically
-MESSAGE = "📣 This week {mention} will host the Q&A session."
+if _missing:
+    print(f"[ERROR] Missing required environment variables: {', '.join(_missing)}")
+    sys.exit(1)
+
+# Participants file is mounted into the container at /data/participants.json
+PARTICIPANTS_FILE = Path(os.environ.get("PARTICIPANTS_FILE", "/data/participants.json"))
+
+# Message – {mention} is replaced automatically
+MESSAGE = os.environ.get("NEXTCLOUD_MESSAGE", "👋 {mention} you're up today!")
 
 # ─────────────────────────────────────────
 #  PARTICIPANT ROTATION
