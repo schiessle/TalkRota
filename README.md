@@ -94,7 +94,7 @@ NEXTCLOUD_ROOM_TOKEN=abc123xyz
 
 ### 3. Configure participants
 
-Edit `participants.json` and replace the example usernames with the actual Nextcloud usernames of your participants:
+Copy `participants.example.json` to `participants.json` and replace the example usernames with the actual Nextcloud usernames of your participants:
 
 ```json
 {
