@@ -5,5 +5,9 @@
     "bob",
     "charlie",
     "diana"
+  ],
+  "holidays": [
+    { "name": "Christmas & New Year", "start": "12-22", "end": "01-06" },
+    { "name": "Company offsite", "start": "2027-05-10", "end": "2027-05-14" }
   ]
 }

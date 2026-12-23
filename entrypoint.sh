@@ -12,7 +12,7 @@ if [ ! -f "${PARTICIPANTS_FILE:-/data/participants.json}" ]; then
 fi
 
 echo "[INFO] Nextcloud Talk cron container started."
-echo "[INFO] Job will run every Thursday at 08:00 UTC."
+echo "[INFO] Job will run every Wednesday at 08:00 UTC."
 
 # Run cron in the foreground (PID 1 via tini)
 exec cron -f

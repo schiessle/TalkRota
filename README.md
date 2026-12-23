@@ -1,21 +1,26 @@
 # Nextcloud Talk Bot
 
-A Docker-based bot that automatically sends a weekly message to a Nextcloud Talk room, mentioning participants in rotation. Users who have an active out-of-office entry covering the current week are automatically skipped.
+A Docker-based bot that automatically sends a weekly message to a Nextcloud Talk room, mentioning participants in rotation. Users who have an active out-of-office entry covering the current week are automatically skipped, and whole weeks can be skipped during configured holiday periods (e.g. Christmas and New Year).
 
 ## How it works
 
-Every Thursday at 08:00 UTC the bot:
+Every Wednesday at 08:00 UTC the bot:
 
-1. Reads `participants.json` to find the next participant in the rotation
-2. Checks the Nextcloud out-of-office API for that participant
-3. If the participant is absent (OOO covers Friday of the current week), it moves to the next one
-4. Sends a message to the configured Talk room mentioning the first available participant
-5. Saves the updated rotation index back to `participants.json`
+1. Checks whether Friday of the current week falls into a configured holiday period – if so, no message is sent and the rotation is not advanced
+2. Reads `participants.json` to find the next participant in the rotation
+3. Checks the Nextcloud out-of-office API for that participant
+4. If the participant is absent (OOO covers Friday of the current week), it moves to the next one
+5. Sends a message to the configured Talk room mentioning the first available participant
+6. Saves the updated rotation index back to `participants.json`
 
 
 ```
 call the script
   │
+  ▼
+is Friday within a holiday period? → Yes → skip this week, nothing sent
+  │
+  No
   ▼
 last_index + 1 → Candidate A
   │
@@ -111,13 +116,35 @@ Copy `participants.example.json` to `participants.json` and replace the example 
 The usernames must match exactly (case-sensitive) as they appear in Nextcloud.  
 `last_index` tracks the rotation and is updated automatically — do not edit it manually.
 
+#### Holiday periods (optional)
+
+Add a `holidays` list to `participants.json` to skip whole weeks, for example over Christmas and New Year:
+
+```json
+{
+  "last_index": -1,
+  "participants": ["alice", "bob"],
+  "holidays": [
+    { "name": "Christmas & New Year", "start": "12-22", "end": "01-06" },
+    { "name": "Company offsite", "start": "2027-05-10", "end": "2027-05-14" }
+  ]
+}
+```
+
+- `start` and `end` are inclusive.
+- `MM-DD` dates repeat every year. A period may wrap around the new year (`12-22` → `01-06`).
+- `YYYY-MM-DD` dates apply once only.
+- `start` and `end` of one entry must use the same format.
+- A week is skipped if its **Friday** lies inside a period, just like the out-of-office check. Nothing is sent and the rotation is not advanced, so the next person keeps their turn.
+- If an entry is invalid, the bot logs an error and sends nothing until you fix it.
+
 ### 4. Build and start the container
 
 ```bash
 docker compose up -d --build
 ```
 
-The container will start and the cron job will run automatically every Wednesday at 09:00.
+The container will start and the cron job will run automatically every Wednesday at 08:00 UTC.
 
 ---
 
@@ -137,9 +164,15 @@ Example output:
 
 ```
 [INFO] Nextcloud Talk cron container started.
-[INFO] Job will run every Wednesday at 09:00.
+[INFO] Job will run every Wednesday at 08:00 UTC.
 [OOO] 'alice' is absent (2026-04-01 – 2026-04-10) – skipping.
 [OK] Message sent: 👋 @bob you're up today!
+```
+
+During a holiday period:
+
+```
+[HOLIDAY] 2026-12-25 is within 'Christmas & New Year' (12-22 – 01-06) – no message sent this week.
 ```
 
 If all participants are absent:

@@ -2,13 +2,14 @@
 """
 Nextcloud Talk – automated messages with rotating @-mention.
 Skips users with an active out-of-office covering Friday of the current week.
+Skips the whole week if Friday falls into a configured holiday period.
 """
 
 import json
 import os
 import sys
 import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import requests
@@ -123,6 +124,55 @@ def is_out_of_office(user_id: str) -> bool:
 
 
 # ─────────────────────────────────────────
+#  PUBLIC HOLIDAY PERIODS
+# ─────────────────────────────────────────
+
+def _parse_holiday_date(value: str) -> tuple[str, date | tuple[int, int]]:
+    """
+    Parses a holiday boundary.
+    "YYYY-MM-DD" → ("fixed", date)            – a one-off period
+    "MM-DD"      → ("yearly", (month, day))   – repeats every year
+    """
+    try:
+        return "fixed", datetime.strptime(value, "%Y-%m-%d").date()
+    except ValueError:
+        pass
+    # Parse with a leap year so "02-29" is accepted
+    parsed = datetime.strptime(f"2000-{value}", "%Y-%m-%d")
+    return "yearly", (parsed.month, parsed.day)
+
+
+def find_holiday(day: date, holidays: list) -> dict | None:
+    """
+    Returns the first holiday period that contains `day`, or None.
+    Raises ValueError if an entry is malformed.
+    """
+    for entry in holidays:
+        start_kind, start = _parse_holiday_date(entry["start"])
+        end_kind, end = _parse_holiday_date(entry["end"])
+
+        if start_kind != end_kind:
+            raise ValueError(
+                f"holiday '{entry.get('name', '?')}': start and end must both be "
+                f"YYYY-MM-DD or both be MM-DD"
+            )
+
+        if start_kind == "fixed":
+            if start <= day <= end:
+                return entry
+        else:
+            md = (day.month, day.day)
+            if start <= end:
+                if start <= md <= end:
+                    return entry
+            # Period wraps around the new year, e.g. 12-22 → 01-06
+            elif md >= start or md <= end:
+                return entry
+
+    return None
+
+
+# ─────────────────────────────────────────
 #  FIND NEXT AVAILABLE PARTICIPANT
 # ─────────────────────────────────────────
 
@@ -191,6 +241,20 @@ def send_message(message: str) -> bool:
 # ─────────────────────────────────────────
 
 def main():
+    # Skip the whole week if Friday falls into a configured holiday period.
+    # The rotation index is not advanced, so nobody loses their turn.
+    friday = get_friday_of_current_week().date()
+    try:
+        holiday = find_holiday(friday, load_participants().get("holidays", []))
+    except (KeyError, TypeError, ValueError) as e:
+        print(f"[ERROR] Invalid 'holidays' configuration in {PARTICIPANTS_FILE}: {e}")
+        sys.exit(1)
+
+    if holiday is not None:
+        print(f"[HOLIDAY] {friday.isoformat()} is within '{holiday.get('name', 'holiday')}' "
+              f"({holiday['start']} – {holiday['end']}) – no message sent this week.")
+        return
+
     participant = get_next_available_participant()
 
     if participant is None:
