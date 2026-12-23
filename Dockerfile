@@ -13,9 +13,9 @@ RUN pip install --no-cache-dir -r /app/requirements.txt
 COPY nextcloud_talk_message.py /app/nextcloud_talk_message.py
 
 # Copy and install crontab
-COPY crontab /etc/cron.d/nextcloud-talk
-RUN chmod 0644 /etc/cron.d/nextcloud-talk \
-    && crontab /etc/cron.d/nextcloud-talk
+COPY crontab /etc/cron.d/talk-rota
+RUN chmod 0644 /etc/cron.d/talk-rota \
+    && crontab /etc/cron.d/talk-rota
 
 # Copy entrypoint
 COPY entrypoint.sh /entrypoint.sh

@@ -11,7 +11,7 @@ if [ ! -f "${PARTICIPANTS_FILE:-/data/participants.json}" ]; then
     echo "[WARN] Make sure to mount it before the cron job runs."
 fi
 
-echo "[INFO] Nextcloud Talk cron container started."
+echo "[INFO] Talk Rota container started."
 echo "[INFO] Job will run every Wednesday at 08:00 UTC."
 
 # Run cron in the foreground (PID 1 via tini)

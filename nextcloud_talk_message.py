@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Nextcloud Talk – automated messages with rotating @-mention.
+Talk Rota – weekly Nextcloud Talk message with a rotating @-mention.
 Skips users with an active out-of-office covering Friday of the current week.
 Skips the whole week if Friday falls into a configured holiday period.
 """

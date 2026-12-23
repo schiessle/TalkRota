@@ -1,6 +1,6 @@
-# Nextcloud Talk Bot
+# Talk Rota
 
-A Docker-based bot that automatically sends a weekly message to a Nextcloud Talk room, mentioning participants in rotation. Users who have an active out-of-office entry covering the current week are automatically skipped, and whole weeks can be skipped during configured holiday periods (e.g. Christmas and New Year).
+Talk Rota is a Docker-based bot that automatically sends a weekly message to a Nextcloud Talk room, mentioning participants in rotation. Users who have an active out-of-office entry covering the current week are automatically skipped, and whole weeks can be skipped during configured holiday periods (e.g. Christmas and New Year).
 
 ## How it works
 
@@ -43,7 +43,7 @@ last_index + 1 → Candidate A
 
 1. Log in to Nextcloud
 2. Go to **Settings → Security → App passwords**
-3. Enter a name (e.g. `talk-bot`) and click **Create new app password**
+3. Enter a name (e.g. `talk-rota`) and click **Create new app password**
 4. Go to the "..." menu of the generated app password and disable file access for security reasons
 4. Copy the generated token — you will need it for the `NEXTCLOUD_PASSWORD` variable
 
@@ -151,19 +151,19 @@ The container will start and the cron job will run automatically every Wednesday
 ## Viewing logs
 
 ```bash
-docker logs nextcloud-talk-bot
+docker logs nextcloud-talk-rota
 ```
 
 Or follow live:
 
 ```bash
-docker logs -f nextcloud-talk-bot
+docker logs -f nextcloud-talk-rota
 ```
 
 Example output:
 
 ```
-[INFO] Nextcloud Talk cron container started.
+[INFO] Talk Rota container started.
 [INFO] Job will run every Wednesday at 08:00 UTC.
 [OOO] 'alice' is absent (2026-04-01 – 2026-04-10) – skipping.
 [OK] Message sent: 👋 @bob you're up today!
